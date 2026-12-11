@@ -14,14 +14,10 @@ jobs:
     name: "Required Checks: CI"
     if: ${{ always() }}
     needs:
-      - changed-files
-      - jactionlint
       - build
-      - check
       - commitlint
       - compile
-      - editorconfig
-      - ryl
+      - hk
     runs-on: ubuntu-slim
     timeout-minutes: 15
     steps:
@@ -29,86 +25,8 @@ jobs:
         if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
         run: exit 1
         shell: bash
-  changed-files:
-    name: Get changed files
-    if: ${{ github.event_name == 'pull_request' }}
-    runs-on: ubuntu-slim
-    timeout-minutes: 15
-    permissions:
-      contents: read
-    outputs:
-      # reference: https://github.com/tj-actions/changed-files#outputs-
-      build: ${{ steps.changed-files.outputs.build_any_modified == 'true' }}
-      compile: ${{ steps.changed-files.outputs.compile_any_modified == 'true' }}
-      jactionlint: ${{ steps.changed-files.outputs.actions_any_modified == 'true' }}
-      ryl: ${{ steps.changed-files.outputs.ryl_any_modified == 'true' }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7.0.1
-        with:
-          fetch-depth: 50 # Assume PRs are less than 50 commits
-          persist-credentials: true
-      - name: Get relevant files changed per group
-        id: changed-files
-        uses: tj-actions/changed-files@v47.0.6
-        with:
-          files_yaml: |
-            common: &common
-              - .github/workflows/ci.yml
-            dependencies: &dependencies
-              - "**/package.json"
-              - mise.lock
-              - mise.toml
-              - pnpm-lock.yaml
-            build:
-              - *common
-              - *dependencies
-              - "packages/**/*"
-            compile:
-              - *common
-              - *dependencies
-              - "packages/**/*.{ts,tsx}"
-            jactionlint:
-              - *dependencies
-              - "**/action.{yaml,yml}"
-              - ".github/workflows/*.{yaml,yml}"
-              - .github/jactionlint.yaml
-            ryl:
-              - *common
-              - *dependencies
-              - "**/*.{yaml,yml}"
-              - .ryl.toml
-  jactionlint:
-    name: jactionlint
-    if: ${{ always() && !failure() && !cancelled() &&
-      (needs.changed-files.result == 'skipped' || needs.changed-files.outputs.jactionlint == 'true') }}
-    needs: changed-files
-    runs-on: ubuntu-26.04
-    timeout-minutes: 60
-    permissions:
-      contents: read
-    env:
-      MISE_ENABLE_TOOLS: jactionlint,shellcheck
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7.0.1
-        with:
-          persist-credentials: false
-      - name: Set up mise
-        uses: jdx/mise-action@v5.6.0
-        with:
-          cache_key_prefix: mise-v1-${{ github.job }}
-      - name: Run jactionlint
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-          JACTIONLINT_ONLINE: 1
-        run: jactionlint --format=github --color --strict-exit
-        shell: bash
   build:
     name: Build
-    if: ${{ always() && !failure() && !cancelled() &&
-      (needs.changed-files.result == 'skipped' || needs.changed-files.outputs.build == 'true') }}
-    needs: changed-files
     runs-on: ubuntu-26.04
     timeout-minutes: 60
     permissions:
@@ -126,25 +44,6 @@ jobs:
       - name: Run build
         run: vp run -r build
         shell: bash
-  check:
-    name: Check
-    runs-on: ubuntu-26.04
-    timeout-minutes: 60
-    permissions:
-      contents: read
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7.0.1
-        with:
-          persist-credentials: false
-      - name: Set up Vite+
-        uses: voidzero-dev/setup-vp@v1.22.1
-        with:
-          cache: true
-          node-version-file: package.json
-      - name: Runs format, lint, and type checks together
-        run: vp check
-        shell: bash
   commitlint:
     name: commitlint
     if: ${{ github.event_name == 'pull_request' }}
@@ -152,8 +51,6 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: read
-    env:
-      MISE_ENABLE_TOOLS: npm:@commitlint/cli
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -163,8 +60,6 @@ jobs:
           persist-credentials: false
       - name: Set up mise
         uses: jdx/mise-action@v5.6.0
-        with:
-          cache_key_prefix: mise-v1-${{ github.job }}
       - name: Validate all commits from PR
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
@@ -173,9 +68,6 @@ jobs:
         shell: bash
   compile:
     name: Compile
-    if: ${{ always() && !failure() && !cancelled() &&
-      (needs.changed-files.result == 'skipped' || needs.changed-files.outputs.compile == 'true') }}
-    needs: changed-files
     runs-on: ubuntu-26.04
     timeout-minutes: 60
     permissions:
@@ -193,14 +85,12 @@ jobs:
       - name: Run compile
         run: vp run -r compile
         shell: bash
-  editorconfig:
-    name: EditorConfig
+  hk:
+    name: hk
     runs-on: ubuntu-26.04
     timeout-minutes: 60
     permissions:
       contents: read
-    env:
-      MISE_ENABLE_TOOLS: editorconfig-checker
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -208,34 +98,11 @@ jobs:
           persist-credentials: false
       - name: Set up mise
         uses: jdx/mise-action@v5.6.0
+      - name: Set up Vite+
+        uses: voidzero-dev/setup-vp@v1.22.1
         with:
-          cache_key_prefix: mise-v1-${{ github.job }}
-      - name: Run EditorConfig checker
-        run: editorconfig-checker
-        shell: bash
-  ryl:
-    name: ryl
-    if: ${{ always() && !failure() && !cancelled() &&
-      (needs.changed-files.result == 'skipped' || needs.changed-files.outputs.ryl == 'true') }}
-    needs: changed-files
-    runs-on: ubuntu-26.04
-    timeout-minutes: 60
-    permissions:
-      contents: read
-    env:
-      MISE_ENABLE_TOOLS: aqua:owenlamont/ryl
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7.0.1
-        with:
-          persist-credentials: false
-      - name: Set up mise
-        uses: jdx/mise-action@v5.6.0
-        with:
-          cache_key_prefix: mise-v1-${{ github.job }}
-      - name: Run ryl
-        run: ryl --format=github --strict .
-        shell: bash
-      - name: Run ryl format
-        run: ryl format --check --output-format=github .
+          cache: true
+          node-version-file: package.json
+      - name: Run hk
+        run: hk check --all --github-annotations
         shell: bash
