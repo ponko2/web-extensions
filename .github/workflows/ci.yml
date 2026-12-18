@@ -104,5 +104,8 @@ jobs:
           cache: true
           node-version-file: package.json
       - name: Run hk
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          JACTIONLINT_ONLINE: 1
         run: hk check --all --github-annotations
         shell: bash
