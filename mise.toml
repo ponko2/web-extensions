@@ -8,7 +8,7 @@ _.path = [
 [tools]
 "aqua:owenlamont/ryl" = "latest"
 "npm:@commitlint/cli" = "latest"
+arbitre = "latest"
 editorconfig-checker = "latest"
 hk = "latest"
-jactionlint = "latest"
 shellcheck = "latest"
