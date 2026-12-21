@@ -7,7 +7,7 @@ catalog:
   "@tsconfig/strictest": 2.0.9
   "@types/node": 24.19.5
   "@wxt-dev/storage": ^1.4.0
-  typescript: 7.0.2
+  typescript: 7.1.2
   vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
   vite-plus: 1.11.0
   wxt: 0.21.5
