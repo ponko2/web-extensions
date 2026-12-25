@@ -107,5 +107,5 @@ jobs:
         env:
           ARBITRE_ONLINE: 1
           GITHUB_TOKEN: ${{ github.token }}
-        run: hk check --all --github-annotations
+        run: hk check --all
         shell: bash
