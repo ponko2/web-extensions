@@ -37,7 +37,7 @@ jobs:
           persist-credentials: false
           ref: ${{ needs.release-please.outputs.tag_name }}
       - name: Set up Vite+
-        uses: voidzero-dev/setup-vp@v1.23.1
+        uses: voidzero-dev/setup-vp@v1.23.2
         with:
           cache: true
           node-version-file: package.json
