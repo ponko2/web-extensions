@@ -5,7 +5,7 @@ version: 'v0.0.3'
 workflows:
     '.github/workflows/ci.yml':
         - 'actions/checkout@v7.0.1'
-        - 'jdx/mise-action@v5.6.2'
+        - 'jdx/mise-action@v5.7.1'
         - 'voidzero-dev/setup-vp@v1.23.3'
     '.github/workflows/release.yml':
         - 'actions/checkout@v7.0.1'
@@ -22,9 +22,9 @@ dependencies:
         commit: 'sha1-27f1e904f8f8f51ba798e71484ab92895a74d0dc'
         owner_id: 16785467
         repo_id: 262236530
-    'jdx/mise-action@v5.6.2':
-        ref: 'v5.6.2'
-        commit: 'sha1-409a78585f16b1cb5a75497118d8054c35839b01'
+    'jdx/mise-action@v5.7.1':
+        ref: 'v5.7.1'
+        commit: 'sha1-a5ec3d509d64a7ab52a24d42140b1d69468bb72d'
         owner_id: 216188
         repo_id: 738284564
     'voidzero-dev/setup-vp@v1.23.3':
