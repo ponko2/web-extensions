@@ -6,11 +6,11 @@ workflows:
     '.github/workflows/ci.yml':
         - 'actions/checkout@v7.0.1'
         - 'jdx/mise-action@v5.6.2'
-        - 'voidzero-dev/setup-vp@v1.23.2'
+        - 'voidzero-dev/setup-vp@v1.23.3'
     '.github/workflows/release.yml':
         - 'actions/checkout@v7.0.1'
         - 'googleapis/release-please-action@v5.0.4'
-        - 'voidzero-dev/setup-vp@v1.23.2'
+        - 'voidzero-dev/setup-vp@v1.23.3'
 dependencies:
     'actions/checkout@v7.0.1':
         ref: 'v7.0.1'
@@ -27,8 +27,8 @@ dependencies:
         commit: 'sha1-409a78585f16b1cb5a75497118d8054c35839b01'
         owner_id: 216188
         repo_id: 738284564
-    'voidzero-dev/setup-vp@v1.23.2':
-        ref: 'v1.23.2'
-        commit: 'sha1-f73b5bad028718b08aaee25279c97aecd73644b3'
+    'voidzero-dev/setup-vp@v1.23.3':
+        ref: 'v1.23.3'
+        commit: 'sha1-4cbb64a53e7dfdd97c7d96a8ba859a70b38ed060'
         owner_id: 149750581
         repo_id: 1133264797
